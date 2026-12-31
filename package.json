@@ -1,0 +1,18 @@
+{
+  "name": "test-saboteur",
+  "version": "0.1.0",
+  "description": "Breaks your web app on purpose and tells you which Playwright tests didn't notice.",
+  "type": "module",
+  "bin": { "test-saboteur": "bin/cli.js" },
+  "files": ["bin", "src"],
+  "scripts": {
+    "demo": "node bin/cli.js -- --config demo/playwright.config.js",
+    "demo:shop": "node demo/server.js",
+    "test": "node --test"
+  },
+  "keywords": ["playwright", "testing", "qa", "mutation-testing", "e2e", "test-automation", "ai-agent"],
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "peerDependencies": { "@playwright/test": ">=1.45" },
+  "devDependencies": { "@playwright/test": "^1.63.0" }
+}

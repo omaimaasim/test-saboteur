@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Corner Shop</title>
+<style>
+  * { box-sizing: border-box } body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #1d2a26; background: #f4f6f1 }
+  header { background: #17493b; color: #fff; padding: 16px 32px } h1 { font-size: 24px; margin: 0 }
+  main { display: grid; grid-template-columns: 1fr 320px; gap: 24px; padding: 24px 32px }
+  ul { list-style: none; margin: 0; padding: 0 } #products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px }
+  #products li, aside { background: #fff; border-radius: 10px; padding: 16px }
+  .icon { font-size: 44px } h2, h3 { margin: 0 0 8px; font-size: 18px }
+  button { font: inherit; background: #17493b; color: #fff; border: 0; border-radius: 6px; padding: 8px 12px; cursor: pointer }
+  input { font: inherit; padding: 7px; border: 1px solid #9aa8a2; border-radius: 6px; width: 150px }
+  #total { font-size: 28px; font-weight: 700 } form { display: flex; gap: 8px; margin: 12px 0 }
+  [role=status] { color: #17493b; font-weight: 600; min-height: 24px; margin: 8px 0 } footer { padding: 0 32px }
+</style>
+<header><h1>Corner Shop</h1></header>
+<main>
+  <section><h2>Products</h2><ul id="products"></ul></section>
+  <aside>
+    <h2>Your cart</h2>
+    <ul id="cart" data-testid="cart"></ul>
+    <div>Total</div><div id="total" data-testid="total">$0.00</div>
+    <form id="coupon"><input aria-label="Coupon code" name="code"><button>Apply</button></form>
+    <button id="order">Place order</button>
+    <p id="message" role="status"></p>
+  </aside>
+</main>
+<footer><h3>Newsletter</h3><form id="news"><input aria-label="Email" name="email" type="email"><button>Subscribe</button></form></footer>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const say = (m) => { $('#message').textContent = m };
+  const cart = []; let percent = 0;
+  const post = async (url, data) => {
+    const r = await fetch(url, { method: 'POST', body: JSON.stringify(data) });
+    if (!r.ok) throw new Error();
+    return r.json();
+  };
+  function draw() {
+    $('#cart').replaceChildren(...cart.map((p) => Object.assign(document.createElement('li'), { textContent: `${p.name} $${p.price.toFixed(2)}` })));
+    const sum = cart.reduce((a, p) => a + p.price, 0) * (1 - percent / 100);
+    $('#total').textContent = `$${sum.toFixed(2)}`;
+  }
+  fetch('/api/products').then((r) => r.json()).then(({ products }) => {
+    for (const p of products) {
+      const li = document.createElement('li');
+      li.innerHTML = `<div class="icon">${p.icon}</div><h3>${p.name}</h3><p>$${p.price.toFixed(2)}</p><button>Add ${p.name}</button>`;
+      li.querySelector('button').onclick = () => { cart.push(p); draw() };
+      $('#products').append(li);
+    }
+  }).catch(() => {});
+  $('#coupon').onsubmit = async (e) => {
+    e.preventDefault();
+    try { percent = (await post('/api/coupon', { code: e.target.code.value })).percent; draw(); say(`${percent}% off applied`) }
+    catch { say('That code did not work') }
+  };
+  $('#order').onclick = async () => {
+    try { const o = await post('/api/orders', cart); cart.length = 0; draw(); say(`Order ${o.number} confirmed`) }
+    catch { say('Sorry, your order failed') }
+  };
+  $('#news').onsubmit = async (e) => {
+    e.preventDefault();
+    try { await post('/api/newsletter', { email: e.target.email.value }); say('You are subscribed') } catch { say('Could not subscribe') }
+  };
+</script>
+</html>
