@@ -6,7 +6,7 @@ test-saboteur breaks your web app on purpose, reruns your Playwright tests and s
 
 Think of a smoke alarm. The green light says it has power. Only smoke tells you it works. This is the smoke.
 
-![Report showing the trust score and a test that passed on a broken page](docs/report.png)
+![Report showing a trust score of 52, every test with the breakages it caught or missed, and a test that passed on a broken page](docs/report.png)
 
 ## Try the demo
 
@@ -32,10 +32,10 @@ Open `saboteur-report/index.html` for screenshots of the healthy and broken page
 
 ## Use it on your project
 
-The package is not on npm yet. Install it from a local copy, inside a project that already uses `@playwright/test`:
+The package is not on npm yet. Install it from GitHub, inside a project that already uses `@playwright/test`:
 
 ```bash
-npm install -D /path/to/test-saboteur
+npm install -D github:omaimaasim/test-saboteur
 npx test-saboteur
 ```
 
@@ -54,6 +54,18 @@ npx test-saboteur -- tests/checkout.spec.ts --project=chromium
 | `--out <folder>` | Report folder (default `saboteur-report`) |
 | `--ai` | Let Claude choose the sabotages |
 | `--model <name>` | Model for `--ai` (default `claude-sonnet-5-6`) |
+
+## Use it with an AI assistant
+
+[`skills/test-saboteur`](skills/test-saboteur/SKILL.md) is a skill for Claude Code. It runs the tool, explains the result, strengthens the weak tests and reruns to prove they improved. To add it for all your projects:
+
+```bash
+git clone https://github.com/omaimaasim/test-saboteur
+mkdir -p ~/.claude/skills
+cp -R test-saboteur/skills/test-saboteur ~/.claude/skills/
+```
+
+Then ask: "Would my Playwright tests notice if the app broke?"
 
 ## How it works
 
@@ -112,4 +124,4 @@ New sabotages are welcome. Add one to `src/sabotages.js`, implement it in `src/p
 
 ## Licence
 
-MIT
+MIT. Copyright (c) 2026 [Omaima Asim](https://github.com/omaimaasim). Keep the copyright notice when you reuse it.
