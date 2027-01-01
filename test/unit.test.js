@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { judge, verdict, trustScore, observe } from '../src/saboteur.js';
 import { candidates, suggestCheck } from '../src/planner.js';
 import { isLegal } from '../src/sabotages.js';
+import { html } from '../src/report.js';
 
 const seen = (o = {}) => ({ clicks: [], requests: [], texts: [], appeared: [], prices: [], ...o });
 
@@ -50,4 +51,15 @@ test('suggestions keep short numbers and loosen long ones', () => {
   const s = (target) => suggestCheck({ type: 'wrong-text', target }, seen());
   assert.match(s('Order 1001 confirmed'), /\/Order \\d\+ confirmed\//);
   assert.match(s('10% off applied'), /'10% off applied'/);
+});
+
+test('report escapes page text and handles a run with no score', () => {
+  const attempt = { what: 'Hid "<img src=x>"', reason: '', outcome: 'no-effect' };
+  const page = html({
+    planner: 'rules', score: { caught: 0, total: 0, percent: null }, skipped: [{ title: '<b>slow</b>', why: 'flaky' }],
+    tests: [{ title: '<script>alert(1)</script>', verdict: 'untested', attempts: [attempt] }],
+  });
+  assert.ok(!page.includes('<script>alert') && !page.includes('<img src=x>') && !page.includes('<b>slow'));
+  assert.match(page, /there is no score/);
+  assert.match(page, /1 test left out/);
 });
